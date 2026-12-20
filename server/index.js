@@ -35,6 +35,14 @@ app.post('/api/vision',async(req,res)=>{try{
  if(!KEY)return res.json({mode:'demo',result:{category:'Garbage accumulation',confidence:null,description:'SAMPLE ONLY – no AI model connected. This is not an analysis of your photo.',nextSteps:['Add GEMINI_API_KEY to enable real image analysis.']}})
  const m=image.match(/^data:(image\/\w+);base64,(.+)$/);if(!m)return res.status(400).json({error:'Bad image'})
  const r=await gemini([{text:'Classify this urban-civic-problem photo. Return JSON: category (one of: Garbage accumulation, Road damage, Waterlogging, Environmental pollution, Infrastructure damage, None/unclear), confidence (0-1, honest estimate), description (1-2 sentences of what is visible), nextSteps (string[] practical actions for a citizen).'},{inline_data:{mime_type:m[1],data:m[2]}}])
- res.json({mode:'ai',model:MODEL,result:r})}catch(e){res.status(500).json({error:e.message})}})
+res.json({mode:'ai',model:MODEL,result:r})}catch(e){res.status(500).json({error:e.message})}})
+
+import path from 'path'
+import { fileURLToPath } from 'url'
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const dist = path.join(__dirname, '..', 'dist')
+app.use(express.static(dist))
+app.use((req, res) => res.sendFile(path.join(dist, 'index.html')))
+
 const PORT=process.env.PORT||8787
 app.listen(PORT,'0.0.0.0',()=>console.log('PathVision API on :'+PORT+' | AI '+(KEY?'ON':'OFF (demo mode)')))
