@@ -1,0 +1,13 @@
+import {useState,useEffect} from 'react';import {Sparkles,Loader2} from 'lucide-react'
+const Sec=({t,v})=>v&&(Array.isArray(v)?v.length>0:true)?<div className="glass p-5 rounded-lg"><h3 className="font-semibold text-cyan-300 mb-2">{t}</h3>{Array.isArray(v)?<ul className="list-disc ml-5 text-sm space-y-1">{v.map((x,i)=><li key={i}>{x}</li>)}</ul>:<p className="text-sm">{v}</p>}</div>:null
+export default function Insights(){const[p,setP]=useState('Ahmedabad, Gujarat');const[r,setR]=useState(null);const[b,setB]=useState(false);const[e,setE]=useState('');const[st,setSt]=useState(null)
+useEffect(()=>{fetch('/api/status').then(x=>x.json()).then(setSt).catch(()=>setSt({down:true}))},[])
+async function go(ev){ev.preventDefault();setB(true);setE('');setR(null);try{const x=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place:p})});const j=await x.json();if(!x.ok)throw new Error(j.error);setR(j)}catch(z){setE(z.message)}setB(false)}
+const a=r?.analysis
+return(<main className="pt-24 max-w-5xl mx-auto px-4 pb-16"><h1 className="font-display text-3xl">AI Urban Intelligence</h1>
+{st?.down&&<p className="text-amber-300 mt-2 text-sm">Backend not running. Start with <code>npm run dev</code>.</p>}
+{st&&!st.down&&<p className="text-xs mt-2 text-slate-400">{st.aiConfigured?'AI connected ('+st.model+')':'No GEMINI_API_KEY set → demonstration mode'}</p>}
+<form onSubmit={go} className="flex gap-2 mt-4"><input value={p} onChange={x=>setP(x.target.value)} className="flex-1 glass p-3 rounded-md bg-transparent"/><button className="btn-primary flex gap-2 items-center">{b?<Loader2 className="animate-spin" size={18}/>:<Sparkles size={18}/>}Analyse</button></form>
+{e&&<p className="text-red-400 mt-3">{e}</p>}
+{r&&<><p className="mt-5"><span className={`text-[10px] px-2 py-0.5 ${r.mode==='ai'?'bg-emerald-400/15 text-emerald-300':'bg-amber-400/15 text-amber-300'}`}>{r.mode==='ai'?'AI-GENERATED · '+r.model:'DEMONSTRATION MODE'}</span> <span className="text-xs text-slate-500">{r.data.place}</span></p>
+<div className="grid md:grid-cols-2 gap-4 mt-4"><Sec t="Environmental conditions" v={a.environmentalConditions}/><Sec t="Major challenges" v={a.majorChallenges}/><Sec t="Possible causes" v={a.possibleCauses}/><Sec t="Risks" v={a.risks}/><Sec t="Recommendations" v={a.recommendations}/><Sec t="Green cover" v={a.greenCoverSuggestions}/><Sec t="Waste management" v={a.wasteManagement}/><Sec t="Sustainable development" v={a.sustainableDevelopment}/><Sec t="Caveats" v={a.caveats}/></div></>}</main>)}

@@ -1,0 +1,9 @@
+import {useState,useEffect} from 'react';import {listPosts,addPost,deletePost} from '../services/db'
+export default function Discussions({user}){const[l,setL]=useState([]);const[t,setT]=useState('');const[b,setB]=useState('');const[e,setE]=useState('')
+const load=()=>listPosts().then(setL).catch(x=>setE(x.message));useEffect(()=>{load()},[])
+async function go(ev){ev.preventDefault();setE('');if(!user)return setE('Sign in to post');if(t.trim().length<3||b.trim().length<10)return setE('Title needs 3+ characters and message 10+');try{await addPost(user,t.trim(),b.trim());setT('');setB('');load()}catch(x){setE(x.message)}}
+const del=async id=>{try{await deletePost(id);load()}catch(x){setE(x.message)}}
+const can=p=>user&&(user.role==='admin'||(p.userId?p.userId===user.id:p.user===user.name))
+return<section className="mt-10"><h2 className="font-display text-xl">Community Discussions</h2>
+<form onSubmit={go} className="glass p-4 rounded-md mt-3 space-y-2"><input value={t} onChange={x=>setT(x.target.value)} placeholder="Topic (e.g. Garbage near Sector 5 market)" className="w-full bg-transparent border-b border-white/10 p-2 outline-none"/><textarea value={b} onChange={x=>setB(x.target.value)} rows={3} placeholder="Share an idea or suggestion" className="w-full bg-transparent p-2 outline-none"/>{e&&<p className="text-red-400 text-sm">{e}</p>}<button className="btn-primary !py-2 text-sm">Post</button></form>
+<div className="mt-4 space-y-3">{l.length===0&&<p className="text-slate-500 text-sm">No discussions yet. Start one.</p>}{l.map(p=><div key={p.id} className="glass p-4 rounded-md"><div className="flex justify-between"><b>{p.title}</b>{can(p)&&<button onClick={()=>del(p.id)} className="text-xs text-red-300">Delete</button>}</div><p className="text-sm text-slate-300 mt-1">{p.body}</p><small className="text-slate-500">{p.user} · {new Date(p.date).toLocaleDateString()}</small></div>)}</div></section>}

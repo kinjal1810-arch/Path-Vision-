@@ -1,0 +1,10 @@
+export async function geocode(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));if(!r.ok)throw new Error('Search failed');const j=await r.json();if(!j.length)throw new Error('Place not found');return{lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name}}
+const FILTERS={green:a=>`nwr["leisure"~"park|garden"]${a}`,waste:a=>`nwr["amenity"~"waste_basket|waste_disposal|recycling"]${a}`,water:a=>`nwr["natural"="water"]${a};nwr["amenity"="drinking_water"]${a}`,traffic:a=>`node["highway"="traffic_signals"]${a}`,infra:a=>`nwr["amenity"~"hospital|school|police|fire_station"]${a}`}
+export async function overpass(layer,lat,lon,radius=3000){const a=`(around:${radius},${lat},${lon})`
+const q=`[out:json][timeout:25];(${FILTERS[layer](a)};);out center 150;`
+const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('Overpass busy, retry');const j=await r.json()
+return j.elements.map(e=>({id:e.id,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,tags:e.tags||{}})).filter(e=>e.lat)}
+export async function airGrid(lat,lon,n=1,d=.06){const pts=[];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)pts.push([lat+i*d,lon+j*d])
+const r=await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${pts.map(p=>p[0].toFixed(3))}&longitude=${pts.map(p=>p[1].toFixed(3))}&current=us_aqi,pm2_5`);if(!r.ok)throw new Error('Air API failed');let j=await r.json();if(!Array.isArray(j))j=[j]
+return j.map((x,i)=>({lat:pts[i][0],lon:pts[i][1],aqi:x.current.us_aqi,pm25:x.current.pm2_5}))}
+export const aqiColor=a=>a<=50?'#10e0a0':a<=100?'#facc15':a<=150?'#fb923c':a<=200?'#ef4444':'#a855f7'

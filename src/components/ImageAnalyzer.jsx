@@ -1,0 +1,7 @@
+import {useState} from 'react';import {ScanSearch} from 'lucide-react'
+export default function ImageAnalyzer({image}){const[r,setR]=useState(null);const[b,setB]=useState(false);const[e,setE]=useState('')
+async function go(){setB(true);setE('');setR(null);try{const x=await fetch('/api/vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image})});const j=await x.json();if(!x.ok)throw new Error(j.error);setR(j)}catch(z){setE(z.message+' (is the server running?)')}setB(false)}
+return(<div className="mt-3"><button type="button" disabled={!image||b} onClick={go} className="btn-ghost !py-2 text-sm flex items-center gap-2 disabled:opacity-40"><ScanSearch size={16}/>{b?'Analysing…':'Analyse photo with AI'}</button>
+{e&&<p className="text-red-400 text-sm mt-2">{e}</p>}
+{r&&<div className="glass p-4 mt-3 rounded-md text-sm"><span className={`text-[10px] px-2 py-0.5 ${r.mode==='ai'?'bg-emerald-400/15 text-emerald-300':'bg-amber-400/15 text-amber-300'}`}>{r.mode==='ai'?'AI · '+r.model:'DEMO SAMPLE – NOT YOUR PHOTO'}</span>
+<p className="mt-2"><b>{r.result.category}</b>{r.result.confidence!=null&&` · confidence ${Math.round(r.result.confidence*100)}%`}</p><p className="text-slate-400">{r.result.description}</p><ul className="list-disc ml-5 mt-2">{r.result.nextSteps?.map((s,i)=><li key={i}>{s}</li>)}</ul></div>}</div>)}

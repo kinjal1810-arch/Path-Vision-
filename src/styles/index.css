@@ -1,0 +1,8 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+html{scroll-behavior:smooth}
+body{@apply bg-navy-950 text-slate-200 font-body antialiased;
+background-image:radial-gradient(60rem 30rem at 80% -10%,rgba(34,211,238,.12),transparent),radial-gradient(50rem 30rem at 0% 30%,rgba(16,224,160,.08),transparent)}
+.glass{@apply backdrop-blur-xl border border-white/10 bg-white/[0.04]}
+.glow-text{background:linear-gradient(90deg,#10e0a0,#22d3ee);-webkit-background-clip:text;color:transparent}
+.btn-primary{@apply px-6 py-3 font-semibold text-navy-950 rounded-md transition hover:scale-[1.03];background:linear-gradient(90deg,#10e0a0,#22d3ee);box-shadow:0 0 30px rgba(34,211,238,.35)}
+.btn-ghost{@apply px-6 py-3 font-semibold rounded-md glass hover:border-cyan-400/60 transition}

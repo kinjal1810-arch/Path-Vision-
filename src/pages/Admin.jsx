@@ -1,0 +1,13 @@
+import {useState,useEffect} from 'react';import {listReports,setStatus} from '../services/db';import {STATUSES} from '../services/store';import {useAuth} from '../auth/AuthContext'
+export default function Admin(){const{configured,isAdmin,loading}=useAuth();const[ok,setOk]=useState(false);const[p,setP]=useState('');const[l,setL]=useState([]);const[err,setErr]=useState('')
+const allowed=configured?isAdmin:ok
+useEffect(()=>{if(allowed)listReports().then(setL).catch(e=>setErr(e.message))},[allowed])
+const set=async(id,s)=>{try{await setStatus(id,s);setL(x=>x.map(r=>r.id===id?{...r,status:s}:r))}catch(e){setErr(e.message)}}
+if(loading)return null
+if(!allowed)return configured?<main className="pt-32 max-w-md mx-auto px-4"><h1 className="font-display text-2xl">Admins only</h1><p className="text-slate-400 mt-2">Sign in with an administrator account. Roles are enforced by the database, not this page.</p></main>
+:<main className="pt-32 max-w-sm mx-auto px-4"><h1 className="font-display text-2xl">Admin (demo)</h1><p className="text-xs text-amber-300 my-2">Demo passcode only – not real security. Configure Supabase for real role-based access.</p><input type="password" value={p} onChange={e=>setP(e.target.value)} className="glass p-2 w-full bg-transparent"/><button onClick={()=>p===(import.meta.env.VITE_ADMIN_PASSCODE||'admin123')?setOk(true):alert('Wrong passcode')} className="btn-primary mt-3">Enter</button></main>
+const c=s=>l.filter(r=>r.status===s).length;const cats=Object.entries(l.reduce((a,r)=>({...a,[r.category]:(a[r.category]||0)+1}),{}))
+return<main className="pt-24 max-w-5xl mx-auto px-4 pb-16"><h1 className="font-display text-3xl">Admin Dashboard</h1>{err&&<p className="text-red-400">{err}</p>}
+<div className="grid grid-cols-2 md:grid-cols-5 gap-3 my-4"><div className="glass p-3 rounded-md"><div className="text-3xl glow-text">{l.length}</div><small>Total</small></div>{STATUSES.map(s=><div key={s} className="glass p-3 rounded-md"><div className="text-3xl glow-text">{c(s)}</div><small>{s}</small></div>)}</div>
+<p className="text-sm text-slate-400 mb-3">By category: {cats.map(([k,v])=>`${k} (${v})`).join(' · ')||'—'}</p>
+<div className="space-y-3">{l.map(r=><div key={r.id} className="glass p-3 rounded-md flex gap-3 items-center">{r.img&&<a href={r.img} target="_blank" rel="noreferrer"><img src={r.img} className="w-16 h-16 object-cover rounded"/></a>}<div className="flex-1"><b>{r.category}</b> <small className="text-slate-500">{r.lat.toFixed(4)}, {r.lng.toFixed(4)} · {r.user}</small><p className="text-sm text-slate-400">{r.desc}</p></div><select value={r.status} onChange={e=>set(r.id,e.target.value)} className="bg-navy-900 p-1 text-sm">{STATUSES.map(s=><option key={s}>{s}</option>)}</select></div>)}</div></main>}

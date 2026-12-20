@@ -1,0 +1,22 @@
+import {useEffect,useState} from 'react';import {LineChart,Line,BarChart,Bar,XAxis,YAxis,Tooltip,CartesianGrid,ResponsiveContainer,Legend} from 'recharts'
+import {geocode} from '../services/geo'
+const CTRY={IND:'India',CHN:'China',BRA:'Brazil',USA:'USA',IDN:'Indonesia'}
+async function wb(c,ind){const r=await fetch(`https://api.worldbank.org/v2/country/${c}/indicator/${ind}?format=json&per_page=80`);const j=await r.json();return(j[1]||[]).filter(x=>x.value!=null).map(x=>({year:+x.date,v:+x.value.toFixed(2)})).sort((a,b)=>a.year-b.year)}
+export default function Dashboard(){
+const[sel,setSel]=useState(['IND','CHN']);const[from,setFrom]=useState(2000);const[urb,setUrb]=useState([]);const[pm,setPm]=useState([]);const[err,setErr]=useState('');const[city,setCity]=useState('Ahmedabad');const[daily,setDaily]=useState([])
+useEffect(()=>{(async()=>{try{setErr('');const U=await Promise.all(sel.map(c=>wb(c,'SP.URB.TOTL.IN.ZS')));const P=await Promise.all(sel.map(c=>wb(c,'EN.ATM.PM25.MC.M3')))
+const merge=(arr)=>{const m={};arr.forEach((a,i)=>a.forEach(p=>{if(p.year>=from){m[p.year]=m[p.year]||{year:p.year};m[p.year][sel[i]]=p.v}}));return Object.values(m).sort((a,b)=>a.year-b.year)}
+setUrb(merge(U));setPm(merge(P))}catch{setErr('World Bank API failed')}})()},[sel,from])
+async function loadCity(e){e?.preventDefault();try{const g=await geocode(city);const r=await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${g.lat}&longitude=${g.lon}&hourly=pm2_5&past_days=7&forecast_days=1`);const j=await r.json();const m={};j.hourly.time.forEach((t,i)=>{const d=t.slice(0,10);if(j.hourly.pm2_5[i]!=null){m[d]=m[d]||[];m[d].push(j.hourly.pm2_5[i])}});setDaily(Object.entries(m).map(([d,a])=>({day:d.slice(5),pm25:+(a.reduce((x,y)=>x+y)/a.length).toFixed(1)})))}catch(x){setErr(x.message)}}
+useEffect(()=>{loadCity()},[])
+const colors=['#10e0a0','#22d3ee','#f472b6','#facc15','#a78bfa']
+const toggle=c=>setSel(s=>s.includes(c)?(s.length>1?s.filter(x=>x!==c):s):[...s,c])
+const Box=({t,why,children})=><div className="glass p-5 rounded-lg"><h3 className="font-semibold mb-3">{t}</h3><div style={{height:260}}><ResponsiveContainer>{children}</ResponsiveContainer></div><p className="text-xs text-slate-400 mt-3">{why}</p></div>
+return(<main className="pt-24 max-w-7xl mx-auto px-4 pb-16"><h1 className="font-display text-3xl">Data Dashboard</h1>{err&&<p className="text-red-400">{err}</p>}
+<div className="flex flex-wrap gap-2 my-4 items-center">{Object.entries(CTRY).map(([k,n])=><button key={k} onClick={()=>toggle(k)} className={`px-3 py-1 rounded-md text-sm ${sel.includes(k)?'bg-cyan-400 text-navy-950':'glass'}`}>{n}</button>)}
+<select value={from} onChange={e=>setFrom(+e.target.value)} className="glass p-2 bg-navy-900 rounded-md text-sm">{[1990,2000,2010].map(y=><option key={y}>{y}</option>)}</select><span className="text-xs text-slate-500">from year · Source: World Bank Open Data</span></div>
+<div className="grid lg:grid-cols-2 gap-5">
+<Box t="Urban population (% of total)" why="Shows how fast people are moving into cities. A rising line means more demand for housing, water, transport and waste services."><LineChart data={urb}><CartesianGrid stroke="#ffffff15"/><XAxis dataKey="year" stroke="#94a3b8"/><YAxis stroke="#94a3b8"/><Tooltip/><Legend/>{sel.map((c,i)=><Line key={c} dataKey={c} name={CTRY[c]} stroke={colors[i]} dot={false} connectNulls/>)}</LineChart></Box>
+<Box t="PM2.5 exposure (µg/m³, mean annual)" why="Average fine-particle air pollution people breathe. The WHO annual guideline is far lower than levels in many cities; higher is worse for lungs and heart."><LineChart data={pm}><CartesianGrid stroke="#ffffff15"/><XAxis dataKey="year" stroke="#94a3b8"/><YAxis stroke="#94a3b8"/><Tooltip/><Legend/>{sel.map((c,i)=><Line key={c} dataKey={c} name={CTRY[c]} stroke={colors[i]} dot={false} connectNulls/>)}</LineChart></Box></div>
+<form onSubmit={loadCity} className="flex gap-2 mt-8"><input value={city} onChange={e=>setCity(e.target.value)} className="glass p-2 rounded-md bg-transparent"/><button className="btn-ghost !py-2">Load city</button></form>
+<div className="mt-4"><Box t={`Daily average PM2.5 – last 7 days (${city})`} why="Modelled air-quality data from Open-Meteo. Days with taller bars were more polluted; use it to plan outdoor activity."><BarChart data={daily}><CartesianGrid stroke="#ffffff15"/><XAxis dataKey="day" stroke="#94a3b8"/><YAxis stroke="#94a3b8"/><Tooltip/><Bar dataKey="pm25" fill="#22d3ee"/></BarChart></Box></div></main>)}

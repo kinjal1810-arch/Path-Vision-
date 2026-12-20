@@ -1,0 +1,11 @@
+const D=[
+['Open-Meteo Air Quality API','Open-Meteo (CAMS-based model)','Live + 7-day history','us_aqi, pm2_5, pm10, NO2, ozone','Global, modelled grid','Modelled, not ground sensors. Free for non-commercial use.'],
+['Open-Meteo Forecast API','Open-Meteo','Live','temperature, humidity, precipitation','Global','Model-based weather.'],
+['OpenStreetMap via Overpass API','OpenStreetMap contributors (ODbL)','Continuously updated','parks, waste points, water, traffic signals, hospitals, schools','Global; quality depends on local mapping','Missing features may be unmapped, not absent. Waste points are bins, not hotspots.'],
+['Nominatim geocoding','OpenStreetMap','Live','place search','Global','Usage-policy rate limits.'],
+['World Bank – SP.URB.TOTL.IN.ZS','World Bank Open Data','Annual series','Urban population %','Country level, 1960–latest','Country, not city, level.'],
+['World Bank – EN.ATM.PM25.MC.M3','World Bank Open Data','Annual series','Mean PM2.5 exposure','Country level','Country, not city, level.']]
+const NOT=['data.gov.in / CPCB – not yet integrated (needs a free API key and a chosen resource).','OpenAQ ground stations – not yet integrated (needs API key).','NASA Earthdata / Earth Engine – not integrated (account approval required).','Kaggle CSVs – not integrated; download manually and process with pandas.']
+export default function Datasets(){return(<main className="pt-24 max-w-6xl mx-auto px-4 pb-16"><h1 className="font-display text-3xl">Datasets</h1><p className="text-slate-400 mt-2">Only sources actually connected are listed as integrated. Record counts depend on the live query.</p>
+<div className="mt-6 space-y-3">{D.map(d=><div key={d[0]} className="glass p-4 rounded-md text-sm"><b className="text-cyan-300">{d[0]}</b><div className="grid md:grid-cols-5 gap-2 mt-2 text-slate-300"><span><i>Source:</i> {d[1]}</span><span><i>Updated:</i> {d[2]}</span><span><i>Variables:</i> {d[3]}</span><span><i>Coverage:</i> {d[4]}</span><span><i>Limits:</i> {d[5]}</span></div></div>)}</div>
+<h2 className="font-display text-xl mt-10">Not integrated yet</h2><ul className="list-disc ml-5 text-sm text-amber-200 mt-2">{NOT.map(n=><li key={n}>{n}</li>)}</ul></main>)}

@@ -1,0 +1,1 @@
+export default function Footer(){return(<footer className="border-t border-white/10 mt-24 py-10 text-center text-sm text-slate-500">PathVision · Open data: OpenStreetMap, Open-Meteo · © 2026</footer>)}

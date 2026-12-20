@@ -1,0 +1,11 @@
+import {useState} from 'react';import {useNavigate,Link} from 'react-router-dom';import {useAuth} from '../auth/AuthContext'
+export default function Login(){const{signIn,signUp,configured}=useAuth();const nav=useNavigate();const[m,setM]=useState('in');const[f,setF]=useState({email:'',password:'',name:''});const[e,setE]=useState('');const[i,setI]=useState('');const[b,setB]=useState(false)
+if(!configured)return<main className="pt-32 max-w-md mx-auto px-4"><h1 className="font-display text-2xl">Sign in</h1><p className="text-amber-300 text-sm mt-3">Supabase is not configured, so the app runs in browser-only demo mode. Add your keys to .env (see SUPABASE_SETUP.md) to enable real accounts. <Link className="underline" to="/community">Continue in demo mode</Link></p></main>
+async function go(ev){ev.preventDefault();setE('');setI('');if(!/^\S+@\S+\.\S+$/.test(f.email))return setE('Enter a valid email');if(f.password.length<6)return setE('Password must be 6+ characters');if(m==='up'&&f.name.trim().length<2)return setE('Enter your name')
+setB(true);try{if(m==='up'){const d=await signUp(f.email,f.password,f.name.trim());if(!d.session){setI('Account created. Check your email to confirm, then sign in.');setM('in')}else nav('/community')}else{await signIn(f.email,f.password);nav('/community')}}catch(z){setE(z.message)}setB(false)}
+const inp="w-full glass p-3 rounded-md bg-transparent"
+return<main className="pt-32 max-w-md mx-auto px-4"><h1 className="font-display text-3xl">{m==='in'?'Sign in':'Create account'}</h1><form onSubmit={go} className="space-y-3 mt-5">
+{m==='up'&&<input className={inp} placeholder="Name" value={f.name} onChange={x=>setF({...f,name:x.target.value})}/>}
+<input className={inp} type="email" placeholder="Email" value={f.email} onChange={x=>setF({...f,email:x.target.value})}/><input className={inp} type="password" placeholder="Password" value={f.password} onChange={x=>setF({...f,password:x.target.value})}/>
+{e&&<p className="text-red-400 text-sm">{e}</p>}{i&&<p className="text-emerald-300 text-sm">{i}</p>}<button disabled={b} className="btn-primary w-full">{b?'Please wait…':m==='in'?'Sign in':'Sign up'}</button></form>
+<button className="text-sm text-cyan-300 mt-4" onClick={()=>setM(m==='in'?'up':'in')}>{m==='in'?'New here? Create an account':'Have an account? Sign in'}</button></main>}
