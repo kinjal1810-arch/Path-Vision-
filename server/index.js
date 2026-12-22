@@ -36,7 +36,6 @@ app.post('/api/vision',async(req,res)=>{try{
  const m=image.match(/^data:(image\/\w+);base64,(.+)$/);if(!m)return res.status(400).json({error:'Bad image'})
  const r=await gemini([{text:'Classify this urban-civic-problem photo. Return JSON: category (one of: Garbage accumulation, Road damage, Waterlogging, Environmental pollution, Infrastructure damage, None/unclear), confidence (0-1, honest estimate), description (1-2 sentences of what is visible), nextSteps (string[] practical actions for a citizen).'},{inline_data:{mime_type:m[1],data:m[2]}}])
 res.json({mode:'ai',model:MODEL,result:r})}catch(e){res.status(500).json({error:e.message})}})
-
 import path from 'path'
 import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))

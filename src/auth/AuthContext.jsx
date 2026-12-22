@@ -8,8 +8,8 @@ async function load(session){if(!session){setU(null);setL(false);return}const{da
 useEffect(()=>{if(!sb){setU(getUser());setL(false);return}
 sb.auth.getSession().then(({data})=>load(data.session))
 const{data:sub}=sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>load(s),0)});return()=>sub.subscription.unsubscribe()},[])
-const signUp=async(email,password,name)=>{const{data,error}=await sb.auth.signUp({email,password,options:{data:{name}}});if(error)throw error;return data}
+const signUp=async(email,password,name,reqAuth=false)=>{const{data,error}=await sb.auth.signUp({email,password,options:{data:{name,request_authority:reqAuth}}});if(error)throw error;return data}
 const signIn=async(email,password)=>{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
 const signOut=async()=>{if(sb)await sb.auth.signOut();else{localStorage.removeItem('pv_user');setU(null)}}
 const updateDemo=u=>{setLocal(u);setU(u)}
-return<Ctx.Provider value={{user,loading,configured:!!sb,isAdmin:user?.role==='admin',signUp,signIn,signOut,updateDemo}}>{children}</Ctx.Provider>}
+return<Ctx.Provider value={{user,loading,configured:!!sb,isAdmin:['admin','authority'].includes(user?.role),signUp,signIn,signOut,updateDemo}}>{children}</Ctx.Provider>}

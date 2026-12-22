@@ -10,7 +10,7 @@ x.fillStyle=g;x.fillRect(px,py,w-4,h);x.fillStyle=`rgba(16,224,160,${.4+.4*Math.
 nodes.forEach(n=>{n.x=(n.x+n.v)%1;x.beginPath();x.arc(n.x*c.width,n.y*c.height,2,0,7);x.fillStyle='rgba(34,211,238,.8)';x.fill()})
 raf=requestAnimationFrame(draw)};draw();return()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize)}},[])
 return <canvas ref={r} className="absolute inset-0 w-full h-full opacity-70"/>}
-export default function Hero(){const[d,setD]=useState(null);useEffect(()=>{fetchLive().then(setD).catch(()=>{})},[]);return(<section className="relative min-h-screen flex items-center overflow-hidden"><CityCanvas/>
+export default function Hero(){const[d,setD]=useState(null);useEffect(()=>{fetchLive(JSON.parse(localStorage.getItem('pv_city')||'null')||undefined).then(setD).catch(()=>{})},[]);return(<section className="relative min-h-screen flex items-center overflow-hidden"><CityCanvas/>
 <div className="absolute inset-0 bg-gradient-to-b from-transparent via-navy-950/40 to-navy-950"/>
 <div className="relative max-w-7xl mx-auto px-6 pt-24">
 <motion.h1 initial={{opacity:0,y:30}} animate={{opacity:1,y:0}} transition={{duration:.8}} className="font-display font-bold text-5xl md:text-7xl leading-tight max-w-4xl">See Beyond the Streets. <span className="glow-text">Shape Tomorrow.</span></motion.h1>
