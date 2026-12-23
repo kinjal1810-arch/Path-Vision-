@@ -1,6 +1,6 @@
 import {sb} from './supabase'
 import {getReports,saveReports} from './store'
-const map=r=>({id:r.id,category:r.category,desc:r.description,lat:r.lat,lng:r.lng,img:r.image_url,status:r.status,user:r.user_name,userId:r.user_id,date:r.created_at,confirmation:r.confirmation,rating:r.rating,feedback:r.feedback})
+const map=r=>({id:r.id,category:r.category,desc:r.description,lat:r.lat,lng:r.lng,img:r.image_url,status:r.status,user:r.user_name,userId:r.user_id,date:r.created_at,confirmation:r.confirmation,rating:r.rating,feedback:r.feedback,created:r.created_at,department:r.department})
 export async function listReports(){if(!sb)return getReports();const{data,error}=await sb.from('reports').select('*').order('created_at',{ascending:false}).limit(300);if(error)throw error;return data.map(map)}
 export async function addReport(r,user){
  if(!sb){saveReports([{id:Date.now(),category:r.category,desc:r.desc,lat:r.lat,lng:r.lng,img:r.img,status:'Submitted',user:user?.name||'Guest',date:new Date().toISOString()},...getReports()]);return}
@@ -48,3 +48,4 @@ export async function listMembers(){if(!sb)return[];const{data,error}=await sb.f
 export async function requestJoin(user,id){const{error}=await sb.from('initiative_members').insert({initiative_id:id,user_id:user.id,user_name:user.name});if(error)throw error}
 export async function leaveInitiative(user,id){const{error}=await sb.from('initiative_members').delete().eq('initiative_id',id).eq('user_id',user.id);if(error)throw error}
 export async function setMember(id,userId,status){const{error}=await sb.from('initiative_members').update({status}).eq('initiative_id',id).eq('user_id',userId);if(error)throw error}
+export async function setDepartment(id,department){const{error}=await sb.from('reports').update({department:department||null}).eq('id',id);if(error)throw error}

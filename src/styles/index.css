@@ -1,8 +1,21 @@
+/* csslint ignore: unknownAtRules */
 @tailwind base;@tailwind components;@tailwind utilities;
 html{scroll-behavior:smooth}
-body{@apply bg-navy-950 text-slate-200 font-body antialiased;
-background-image:radial-gradient(60rem 30rem at 80% -10%,rgba(34,211,238,.12),transparent),radial-gradient(50rem 30rem at 0% 30%,rgba(16,224,160,.08),transparent)}
-.glass{@apply backdrop-blur-xl border border-white/10 bg-white/[0.04]}
-.glow-text{background:linear-gradient(90deg,#10e0a0,#22d3ee);-webkit-background-clip:text;color:transparent}
-.btn-primary{@apply px-6 py-3 font-semibold text-navy-950 rounded-md transition hover:scale-[1.03];background:linear-gradient(90deg,#10e0a0,#22d3ee);box-shadow:0 0 30px rgba(34,211,238,.35)}
-.btn-ghost{@apply px-6 py-3 font-semibold rounded-md glass hover:border-cyan-400/60 transition}
+body{@apply bg-navy-950 text-slate-800 font-body antialiased;line-height:1.6;
+background-image:radial-gradient(50rem 28rem at 85% -10%,rgba(20,184,166,.14),transparent),radial-gradient(45rem 28rem at 0% 25%,rgba(59,130,246,.10),transparent)}
+@layer components{
+.glass{@apply backdrop-blur-xl border border-slate-200 bg-white/90 rounded-xl shadow-sm}
+.btn-primary{@apply px-6 py-3 font-semibold text-white rounded-lg transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-teal-300;background:linear-gradient(90deg,#0d9488,#2563eb)}
+.btn-ghost{@apply px-6 py-3 font-semibold rounded-lg glass text-slate-700 hover:border-teal-500 transition}
+}
+.glow-text{background:linear-gradient(90deg,#0d9488,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.text-slate-100,.text-slate-200,.text-white{color:#0f172a}
+.text-slate-300{color:#334155}.text-slate-400{color:#475569}.text-slate-500{color:#64748b}
+.text-cyan-200,.text-cyan-300{color:#0e7490}.text-sky-300{color:#0369a1}
+.text-emerald-200,.text-emerald-300{color:#047857}.text-amber-300{color:#b45309}
+.text-red-300,.text-red-400{color:#b91c1c}.text-violet-300{color:#6d28d9}
+.text-navy-950{color:#fff}.bg-cyan-400{background-color:#0d9488}
+.border-white\/10,.border-white\/15,.border-white\/20{border-color:#e2e8f0}
+.bg-white\/5,.bg-white\/10{background-color:rgba(15,23,42,.06)}
+input,textarea,select{@apply text-slate-900 placeholder-slate-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-400/60}
+select option{background:#fff;color:#0f172a}

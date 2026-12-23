@@ -1,0 +1,2 @@
+export const dist=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
+export const groupUp=list=>{const g=[];list.forEach(r=>{const f=g.find(x=>x.category===r.category&&dist(x.items[0],r)<=75);f?f.items.push(r):g.push({category:r.category,items:[r]})});return g}

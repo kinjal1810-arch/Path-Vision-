@@ -1,4 +1,7 @@
-export async function geocode(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));if(!r.ok)throw new Error('Search failed');const j=await r.json();if(!j.length)throw new Error('Place not found');return{lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name}}
+const NOM='https://nominatim.openstreetmap.org/search'
+async function nom(params){const r=await fetch(NOM+'?'+new URLSearchParams({format:'jsonv2',addressdetails:'1',...params}));if(!r.ok)throw new Error('Search failed, try again in a moment');return(await r.json()).map(x=>({lat:+x.lat,lon:+x.lon,name:x.display_name}))}
+export async function searchPlaces(q,limit=6){q=q.trim();if(!q)return[];if(/^\d{6}$/.test(q))return nom({postalcode:q,country:'India',limit});const inIndia=await nom({q,countrycodes:'in',limit});return inIndia.length?inIndia:nom({q,limit})}
+export async function geocode(q){const r=await searchPlaces(q,1);if(!r.length)throw new Error('Place not found. Try a landmark, area name or 6-digit pincode');return r[0]}
 const FILTERS={green:a=>`nwr["leisure"~"park|garden"]${a}`,waste:a=>`nwr["amenity"~"waste_basket|waste_disposal|recycling"]${a}`,water:a=>`nwr["natural"="water"]${a};nwr["amenity"="drinking_water"]${a}`,traffic:a=>`node["highway"="traffic_signals"]${a}`,infra:a=>`nwr["amenity"~"hospital|school|police|fire_station"]${a}`}
 export async function overpass(layer,lat,lon,radius=3000){const a=`(around:${radius},${lat},${lon})`
 const q=`[out:json][timeout:25];(${FILTERS[layer](a)};);out center 150;`
