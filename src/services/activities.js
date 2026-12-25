@@ -1,0 +1,1 @@
+export const ACT=['Clean-up drive','Tree plantation','Water saving','Plastic-free drive','Public space care','Other']

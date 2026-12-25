@@ -1,9 +1,11 @@
 import {useState,useEffect,useMemo} from 'react'
+import LeaderboardAdmin from '../components/LeaderboardAdmin'
+import EventsAdmin from '../components/EventsAdmin'
 import {PieChart,Pie,Cell,BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer,LineChart,Line,CartesianGrid,Legend} from 'recharts'
 import {sb} from '../services/supabase';import {useAuth} from '../auth/AuthContext';import {STATUSES} from '../services/store';import {groupUp} from '../services/group'
 const COL={'Submitted':'#94a3b8','Under Review':'#f59e0b','In Progress':'#0ea5e9','Resolved':'#10b981'}
 const tip={contentStyle:{background:'#fff',border:'1px solid #e2e8f0',borderRadius:8,color:'#0f172a'}}
-const D=864e5,TABS=['Overview','Users','Reports','Announce']
+const D=864e5,TABS=['Overview','Users','Reports','Events','Leaderboard','Announce']
 const Card=({n,t,c})=><div className="glass p-4"><div className={`text-3xl font-display font-bold ${c}`}>{n}</div><small className="text-slate-400">{t}</small></div>
 const Box=({t,children})=><div className="glass p-4"><h3 className="font-display mb-2">{t}</h3><div style={{height:250}}><ResponsiveContainer>{children}</ResponsiveContainer></div></div>
 const tally=(a,f)=>Object.entries(a.reduce((m,r)=>{const k=f(r);m[k]=(m[k]||0)+1;return m},{})).map(([name,value])=>({name,value}))
@@ -46,5 +48,6 @@ return<main className="pt-24 max-w-6xl mx-auto px-4 pb-16"><h1 className="font-d
 {tab==='Users'&&<div className="glass p-4 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-slate-500"><th className="p-2">Name</th><th>Email</th><th>Reports</th><th>Role</th></tr></thead><tbody>{ulist.map(u=><tr key={u.id} className="border-t border-slate-200"><td className="p-2">{u.name}{u.authority_requested&&u.role==='citizen'&&<span className="ml-2 text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded">requested authority</span>}</td><td>{u.email}</td><td>{u.reports}</td><td><select value={u.role} disabled={u.id===user.id} onChange={e=>role(u,e.target.value)} className="bg-white p-1 rounded border border-slate-300"><option>citizen</option><option>authority</option><option>admin</option></select></td></tr>)}</tbody></table><p className="text-xs text-slate-500 mt-2">People must sign out and in again after their role changes.</p></div>}
 {tab==='Reports'&&<div className="space-y-3"><div className="flex gap-2"><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search by type, text, user or status" className="flex-1 glass p-2 bg-transparent"/><button onClick={csv} className="btn-ghost !py-1 text-sm">Export CSV</button></div>
 {list.map(r=><div key={r.id} className="glass p-3 flex flex-wrap items-center gap-3 text-sm"><div className="flex-1 min-w-[200px]"><b>{r.category}</b> <span className="text-slate-500">· {r.status} · {r.department||'Unassigned'}{r.archived_at?' · archived':''}</span><p className="text-slate-400">{r.description}</p><small className="text-slate-500">{r.user_name} · {new Date(r.created_at).toLocaleDateString()}</small></div><button onClick={()=>arch(r)} className="btn-ghost !py-1 !px-3 text-xs">{r.archived_at?'Restore':'Archive'}</button><button onClick={()=>del(r)} className="text-xs text-red-400">Delete</button></div>)}</div>}
+{tab==='Events'&&<EventsAdmin/>}{tab==='Leaderboard'&&<LeaderboardAdmin/>}
 {tab==='Announce'&&<div className="glass p-4 space-y-2 max-w-xl"><p className="text-sm text-slate-400">Sends one notification to every user, for example about road closures or a clean-up drive.</p><textarea value={bc} onChange={e=>setBc(e.target.value)} rows={3} className="w-full glass p-2 bg-transparent" placeholder="Announcement"/><button onClick={send} className="btn-primary !py-2 text-sm">Send to everyone</button></div>}
 </main>}
